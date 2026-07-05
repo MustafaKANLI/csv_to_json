@@ -1,5 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     let state = { files: [], activeFileId: null, filters: [] };
+    let filterDebounceTimeout;
+    let lastFileListFingerprint = '';
 
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('file-input');
@@ -166,7 +168,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 <button class="remove-rule-btn">✕</button>`;
             row.querySelector('.col-select').addEventListener('change', e => { filter.column = e.target.value; const f = state.files.find(f => f.id === state.activeFileId); if(f) renderPreview(f); });
             row.querySelector('.op-select').addEventListener('change', e => { filter.operator = e.target.value; const f = state.files.find(f => f.id === state.activeFileId); if(f) renderPreview(f); });
-            row.querySelector('.filter-input').addEventListener('input', e => { filter.value = e.target.value; const f = state.files.find(f => f.id === state.activeFileId); if(f) renderPreview(f); });
+            row.querySelector('.filter-input').addEventListener('input', e => {
+                filter.value = e.target.value;
+                clearTimeout(filterDebounceTimeout);
+                filterDebounceTimeout = setTimeout(() => {
+                    const f = state.files.find(f => f.id === state.activeFileId); if(f) renderPreview(f);
+                }, 200);
+            });
             row.querySelector('.remove-rule-btn').addEventListener('click', () => { state.filters = state.filters.filter(f => f.id !== filter.id); renderFilterRules(); const af = state.files.find(f => f.id === state.activeFileId); if(af) renderPreview(af); });
             filterRulesList.appendChild(row);
         });
@@ -177,12 +185,13 @@ document.addEventListener('DOMContentLoaded', () => {
             emptyPlaceholder.classList.remove('hidden');
             fileList.classList.add('hidden');
             clearAllBtn.classList.add('hidden');
+            filterSection.classList.add('hidden');
             tabsList.innerHTML = '';
             codeDisplay.innerHTML = '<code><div class="code-placeholder-text">CSV dosyası yükleyin.</div></code>';
             codeLines.innerHTML = '';
             activeFileMeta.classList.add('hidden');
             copyBtn.disabled = true; downloadBtn.disabled = true;
-            fileCountSpan.textContent = '0';
+            fileCountSpan.textContent = '0'; lastFileListFingerprint = '';
             return;
         }
         emptyPlaceholder.classList.add('hidden');
@@ -191,42 +200,53 @@ document.addEventListener('DOMContentLoaded', () => {
         activeFileMeta.classList.remove('hidden');
         fileCountSpan.textContent = state.files.length;
 
-        // Rebuild file list
-        fileList.innerHTML = '';
-        state.files.forEach(file => {
-            const li = document.createElement('li');
-            li.className = `file-item ${file.id === state.activeFileId ? 'active' : ''}`;
-            li.innerHTML = `
-                <div class="file-info">
-                    <span class="file-status-icon">📄</span>
-                    <div class="file-details">
-                        <span class="file-name">${escapeHtml(file.name)}</span>
-                        <span class="file-meta">${formatBytes(file.size)} • ${file.data.length} satır</span>
-                    </div>
-                </div>
-                <button class="remove-file-btn" data-id="${file.id}">✕</button>`;
-            li.addEventListener('click', () => { state.activeFileId = file.id; updateUI(); });
-            li.querySelector('.remove-file-btn').addEventListener('click', (e) => { e.stopPropagation(); state.files = state.files.filter(f => f.id !== file.id); if (state.activeFileId === file.id) state.activeFileId = state.files[0]?.id || null; updateUI(); });
-            fileList.appendChild(li);
-        });
+        // Only rebuild DOM if file set changed — prevents flicker
+        const fp = state.files.map(f => f.id).join(',');
+        if (fp !== lastFileListFingerprint) {
+            lastFileListFingerprint = fp;
 
-        // Rebuild tabs
-        tabsList.innerHTML = '';
-        state.files.forEach(file => {
-            const btn = document.createElement('button');
-            btn.className = `tab-btn ${file.id === state.activeFileId ? 'active' : ''}`;
-            btn.textContent = file.name;
-            btn.addEventListener('click', () => { state.activeFileId = file.id; updateUI(); });
-            tabsList.appendChild(btn);
-        });
+            fileList.innerHTML = '';
+            state.files.forEach(file => {
+                const li = document.createElement('li');
+                li.className = `file-item ${file.id === state.activeFileId ? 'active' : ''}`;
+                li.innerHTML = `
+                    <div class="file-info">
+                        <span class="file-status-icon">📄</span>
+                        <div class="file-details">
+                            <span class="file-name">${escapeHtml(file.name)}</span>
+                            <span class="file-meta">${formatBytes(file.size)} • ${file.data.length} satır</span>
+                        </div>
+                    </div>
+                    <button class="remove-file-btn" data-id="${file.id}">✕</button>`;
+                li.addEventListener('click', () => { state.activeFileId = file.id; state.filters = []; renderFilterRules(); updateUI(); });
+                li.querySelector('.remove-file-btn').addEventListener('click', (e) => { e.stopPropagation(); state.files = state.files.filter(f => f.id !== file.id); if (state.activeFileId === file.id) state.activeFileId = state.files[0]?.id || null; state.filters = []; updateUI(); });
+                fileList.appendChild(li);
+            });
+
+            tabsList.innerHTML = '';
+            state.files.forEach(file => {
+                const btn = document.createElement('button');
+                btn.className = `tab-btn ${file.id === state.activeFileId ? 'active' : ''}`;
+                btn.textContent = file.name;
+                btn.addEventListener('click', () => { state.activeFileId = file.id; state.filters = []; renderFilterRules(); updateUI(); });
+                tabsList.appendChild(btn);
+            });
+        } else {
+            // Just update active states without rebuilding
+            fileList.querySelectorAll('.file-item').forEach(li => li.classList.toggle('active', li.querySelector('.remove-file-btn')?.dataset.id === state.activeFileId));
+            tabsList.querySelectorAll('.tab-btn').forEach((btn, i) => btn.classList.toggle('active', state.files[i]?.id === state.activeFileId));
+        }
 
         const activeFile = state.files.find(f => f.id === state.activeFileId);
         if (activeFile) {
             metaRowsCount.innerHTML = `<strong>Dosya:</strong> ${escapeHtml(activeFile.name)} | <strong>Satırlar:</strong> ${activeFile.data.length} | <strong>Kolonlar:</strong> ${activeFile.headers.length}`;
+            if (!headersOnlyCheckbox.checked) filterSection.classList.remove('hidden');
+            renderFilterRules();
             renderPreview(activeFile);
             copyBtn.disabled = false; downloadBtn.disabled = false;
         }
     }
+
 
     function renderPreview(file) {
         const text = generateJson(file);
