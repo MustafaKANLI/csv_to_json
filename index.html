@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV to JSON Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-icon">⚡</span>
+                <div>
+                    <h1>CSV to <span class="accent-text">JSON</span> Studio</h1>
+                    <span class="subtitle">Hızlı, güvenli ve yerel dönüştürücü</span>
+                </div>
+            </div>
+            <div class="header-badge">
+                <span class="badge-dot"></span>
+                <span>%100 Yerel — Verileriniz sunucuya gönderilmez</span>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <!-- Sol Panel -->
+            <section class="control-panel card">
+                <h2 class="section-title">1. Dosyaları Yükle ve Ayarla</h2>
+
+                <div class="dropzone" id="dropzone">
+                    <input type="file" id="file-input" multiple accept=".csv,text/csv" class="hidden-input">
+                    <div class="dropzone-content">
+                        <div class="upload-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <h3>CSV Dosyalarını Buraya Sürükleyin</h3>
+                        <p>veya <span>tıklayın</span></p>
+                        <span class="file-limits">Birden fazla CSV yükleyebilirsiniz</span>
+                    </div>
+                </div>
+
+                <div class="options-container" id="options-container">
+                    <h3>Ayarlar</h3>
+                    <div class="option-row">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="headers-only-checkbox">
+                            <span class="checkbox-checkmark"></span>
+                            <span class="checkbox-text">
+                                <strong>Sadece Başlıkları Al</strong>
+                                <span class="checkbox-desc">Sütun isimlerini dizi olarak çıktı verir.</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="option-row select-row">
+                        <label for="indent-select" class="select-label">Girintileme:</label>
+                        <div class="custom-select-wrapper">
+                            <select id="indent-select">
+                                <option value="2">2 Boşluk</option>
+                                <option value="4">4 Boşluk</option>
+                                <option value="0">Minified</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="files-container" id="files-container">
+                    <div class="container-header">
+                        <h3>Dosyalar (<span id="file-count">0</span>)</h3>
+                        <button id="clear-all-btn" class="text-btn danger-text hidden">Hepsini Temizle</button>
+                    </div>
+                    <div class="empty-files-placeholder" id="empty-placeholder">
+                        <p>Henüz dosya eklenmedi.</p>
+                    </div>
+                    <ul class="file-list" id="file-list"></ul>
+                </div>
+            </section>
+
+            <!-- Sağ Panel -->
+            <section class="preview-panel card">
+                <div class="preview-header">
+                    <h2 class="section-title">2. JSON Önizleme</h2>
+                    <div class="tabs-list" id="tabs-list"></div>
+                </div>
+
+                <div class="workspace-container">
+                    <div class="active-file-meta hidden" id="active-file-meta">
+                        <span id="meta-rows-count">-</span>
+                    </div>
+
+                    <div class="code-viewer-wrapper">
+                        <div class="viewer-actions">
+                            <button class="btn btn-secondary" id="copy-btn" disabled>📋 Kopyala</button>
+                            <button class="btn btn-primary" id="download-btn" disabled>📥 İndir</button>
+                        </div>
+                        <div class="code-pre-scroll-container">
+                            <div class="code-lines-sidebar" id="code-lines"></div>
+                            <pre class="code-display" id="code-display"><code><div class="code-placeholder-text">CSV dosyası yükleyin.</div></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>&copy; 2026 CSV to JSON Studio</p>
+        </footer>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="app.js"></script>
+</body>
+</html>
