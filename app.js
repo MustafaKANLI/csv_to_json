@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    let state = { files: [], activeFileId: null };
+    let state = { files: [], activeFileId: null, filters: [] };
 
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('file-input');
@@ -16,7 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const copyBtn = document.getElementById('copy-btn');
     const downloadBtn = document.getElementById('download-btn');
     const emptyPlaceholder = document.getElementById('empty-placeholder');
+    const filterSection = document.getElementById('filter-section');
+    const addFilterBtn = document.getElementById('add-filter-btn');
+    const filterRulesList = document.getElementById('filter-rules-list');
     const toast = document.getElementById('toast');
+
 
     dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
     dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
@@ -24,9 +28,21 @@ document.addEventListener('DOMContentLoaded', () => {
     dropzone.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', (e) => { handleFiles(e.target.files); fileInput.value = ''; });
 
-    headersOnlyCheckbox.addEventListener('change', () => { updateUI(); });
+    headersOnlyCheckbox.addEventListener('change', () => {
+        if (headersOnlyCheckbox.checked) filterSection.classList.add('hidden');
+        else { filterSection.classList.remove('hidden'); renderFilterRules(); }
+        const f = state.files.find(f => f.id === state.activeFileId); if (f) renderPreview(f);
+    });
     indentSelect.addEventListener('change', () => { const f = state.files.find(f => f.id === state.activeFileId); if (f) renderPreview(f); });
-    clearAllBtn.addEventListener('click', () => { state = { files: [], activeFileId: null }; updateUI(); });
+    clearAllBtn.addEventListener('click', () => { state = { files: [], activeFileId: null, filters: [] }; updateUI(); });
+    addFilterBtn.addEventListener('click', () => {
+        const file = state.files.find(f => f.id === state.activeFileId);
+        if (!file) return;
+        state.filters.push({ id: Date.now() + '_' + Math.random().toString(36).substr(2,5), column: file.headers[0] || '', operator: 'contains', value: '' });
+        renderFilterRules();
+        const af = state.files.find(f => f.id === state.activeFileId); if (af) renderPreview(af);
+    });
+
 
     copyBtn.addEventListener('click', () => {
         const f = state.files.find(f => f.id === state.activeFileId);
@@ -104,10 +120,56 @@ document.addEventListener('DOMContentLoaded', () => {
         return { headers, data };
     }
 
+    function getFilteredData(file) {
+        if (headersOnlyCheckbox.checked) return file.headers;
+        if (!state.filters.length) return file.data;
+        return file.data.filter(row => state.filters.every(filter => {
+            if (!filter.column || !filter.value.trim()) return true;
+            const val = row[filter.column]; if (val === null || val === undefined) return false;
+            const sv = String(val).toLowerCase(), sf = filter.value.trim().toLowerCase();
+            switch (filter.operator) {
+                case 'contains': return sv.includes(sf);
+                case 'equals': return sv === sf;
+                case 'gt': return Number(val) > Number(filter.value);
+                case 'lt': return Number(val) < Number(filter.value);
+                case 'starts': return sv.startsWith(sf);
+                case 'ends': return sv.endsWith(sf);
+                default: return true;
+            }
+        }));
+    }
+
     function generateJson(file) {
         const space = indentSelect.value === '0' ? undefined : parseInt(indentSelect.value);
-        const data = headersOnlyCheckbox.checked ? file.headers : file.data;
-        return JSON.stringify(data, null, space);
+        return JSON.stringify(getFilteredData(file), null, space);
+    }
+
+    function renderFilterRules() {
+        const file = state.files.find(f => f.id === state.activeFileId);
+        if (!file || headersOnlyCheckbox.checked) { filterSection.classList.add('hidden'); return; }
+        filterSection.classList.remove('hidden');
+        filterRulesList.innerHTML = '';
+        state.filters.forEach(filter => {
+            const row = document.createElement('div');
+            row.className = 'filter-rule-row';
+            row.innerHTML = `
+                <select class="filter-select col-select">${file.headers.map(h => `<option value="${escapeHtml(h)}" ${h===filter.column?'selected':''}>${escapeHtml(h)}</option>`).join('')}</select>
+                <select class="filter-select op-select">
+                    <option value="contains" ${filter.operator==='contains'?'selected':''}>İçerir</option>
+                    <option value="equals" ${filter.operator==='equals'?'selected':''}>Eşittir</option>
+                    <option value="gt" ${filter.operator==='gt'?'selected':''}>Büyüktür</option>
+                    <option value="lt" ${filter.operator==='lt'?'selected':''}>Küçüktür</option>
+                    <option value="starts" ${filter.operator==='starts'?'selected':''}>Başlar</option>
+                    <option value="ends" ${filter.operator==='ends'?'selected':''}>Biter</option>
+                </select>
+                <input type="text" class="filter-input" placeholder="Değer..." value="${escapeHtml(filter.value)}">
+                <button class="remove-rule-btn">✕</button>`;
+            row.querySelector('.col-select').addEventListener('change', e => { filter.column = e.target.value; const f = state.files.find(f => f.id === state.activeFileId); if(f) renderPreview(f); });
+            row.querySelector('.op-select').addEventListener('change', e => { filter.operator = e.target.value; const f = state.files.find(f => f.id === state.activeFileId); if(f) renderPreview(f); });
+            row.querySelector('.filter-input').addEventListener('input', e => { filter.value = e.target.value; const f = state.files.find(f => f.id === state.activeFileId); if(f) renderPreview(f); });
+            row.querySelector('.remove-rule-btn').addEventListener('click', () => { state.filters = state.filters.filter(f => f.id !== filter.id); renderFilterRules(); const af = state.files.find(f => f.id === state.activeFileId); if(af) renderPreview(af); });
+            filterRulesList.appendChild(row);
+        });
     }
 
     function updateUI() {
