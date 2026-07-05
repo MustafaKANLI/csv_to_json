@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
     <div class="glow-bg"></div>
@@ -111,6 +112,7 @@
                         <div class="viewer-actions">
                             <button class="btn btn-secondary" id="copy-btn" disabled>📋 Kopyala</button>
                             <button class="btn btn-primary" id="download-btn" disabled>📥 İndir</button>
+                            <button class="btn btn-gradient hidden" id="download-all-btn">📦 Hepsini İndir (ZIP)</button>
                         </div>
                         <div class="code-pre-scroll-container">
                             <div class="code-lines-sidebar" id="code-lines"></div>

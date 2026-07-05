@@ -369,6 +369,8 @@ input[type="checkbox"]:checked + .checkbox-checkmark::after {
 .btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,0.12); }
 .btn-primary { background: var(--primary); color: white; }
 .btn-primary:hover:not(:disabled) { background: #4f46e5; }
+.btn-gradient { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+.btn-gradient:hover:not(:disabled) { opacity: 0.9; }
 
 .code-pre-scroll-container {
     display: flex;

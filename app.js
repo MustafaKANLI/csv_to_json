@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const codeLines = document.getElementById('code-lines');
     const copyBtn = document.getElementById('copy-btn');
     const downloadBtn = document.getElementById('download-btn');
+    const downloadAllBtn = document.getElementById('download-all-btn');
     const emptyPlaceholder = document.getElementById('empty-placeholder');
     const filterSection = document.getElementById('filter-section');
     const addFilterBtn = document.getElementById('add-filter-btn');
@@ -61,8 +62,26 @@ document.addEventListener('DOMContentLoaded', () => {
         let name = f.name.replace(/\.csv$/i, '');
         if (headersOnlyCheckbox.checked) name += '_headers';
         const a = document.createElement('a');
-        a.href = url; a.download = name + '.json'; a.click();
+        a.href = url; a.download = name + '.json'; a.style.display = 'none';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
+    });
+
+    downloadAllBtn.addEventListener('click', async () => {
+        if (typeof JSZip === 'undefined') { showToast('ZIP kütüphanesi yüklenemedi.', true); return; }
+        const zip = new JSZip();
+        state.files.forEach(file => {
+            let name = file.name.replace(/\.csv$/i, '');
+            if (headersOnlyCheckbox.checked) name += '_headers';
+            zip.file(name + '.json', generateJson(file));
+        });
+        const content = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(content);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'csv_to_json_export.zip'; a.style.display = 'none';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`${state.files.length} dosya ZIP olarak indirildi!`);
     });
 
     function handleFiles(files) {
@@ -198,6 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fileList.classList.remove('hidden');
         clearAllBtn.classList.remove('hidden');
         activeFileMeta.classList.remove('hidden');
+        downloadAllBtn.classList[state.files.length > 1 ? 'remove' : 'add']('hidden');
         fileCountSpan.textContent = state.files.length;
 
         // Only rebuild DOM if file set changed — prevents flicker
