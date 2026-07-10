@@ -85,26 +85,54 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function handleFiles(files) {
-        const csvFiles = Array.from(files).filter(f => f.name.toLowerCase().endsWith('.csv') || f.type === 'text/csv');
-        if (!csvFiles.length) { showToast('Lütfen .csv dosyası yükleyin!', true); return; }
-        let loaded = 0;
-        csvFiles.forEach(file => {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const parsed = parseCSV(e.target.result);
-                state.files.push({
-                    id: Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-                    name: file.name, size: file.size,
-                    headers: parsed.headers, data: parsed.data
-                });
-                if (++loaded === csvFiles.length) {
-                    if (!state.activeFileId) state.activeFileId = state.files[state.files.length - 1].id;
+        const validFiles = Array.from(files).filter(f => {
+            const n = f.name.toLowerCase();
+            return n.endsWith('.csv') || n.endsWith('.docx') || n.endsWith('.doc') || f.type === 'text/csv';
+        });
+        if (!validFiles.length) { showToast('Please upload valid .csv, .doc or .docx files!', true); return; }
+
+        validFiles.forEach(async (file) => {
+            const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+            const fileId = Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+
+            if (ext === '.csv') {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const parsed = parseCSV(e.target.result);
+                    state.files.push({ id: fileId, name: file.name, size: file.size, type: 'csv', headers: parsed.headers, data: parsed.data });
+                    if (!state.activeFileId) state.activeFileId = fileId;
                     updateUI();
+                };
+                reader.readAsText(file, 'UTF-8');
+            } else if (ext === '.docx') {
+                try {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const result = await mammoth.convertToHtml({ arrayBuffer });
+                    const ts = new TurndownService({ headingStyle: 'atx' });
+                    const markdown = ts.turndown(result.value);
+                    state.files.push({ id: fileId, name: file.name, size: file.size, type: 'docx', headers: [], data: markdown });
+                    if (!state.activeFileId) state.activeFileId = fileId;
+                } catch (err) {
+                    showToast(file.name + ' okunamadı.', true);
                 }
-            };
-            reader.readAsText(file, 'UTF-8');
+                updateUI();
+            } else if (ext === '.doc') {
+                try {
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    const res = await fetch('/api/convert-doc', { method: 'POST', body: formData });
+                    const json = await res.json();
+                    if (!res.ok || !json.success) throw new Error(json.error || 'Server error');
+                    state.files.push({ id: fileId, name: file.name, size: file.size, type: 'doc', headers: [], data: json.text });
+                    if (!state.activeFileId) state.activeFileId = fileId;
+                } catch (err) {
+                    showToast(file.name + ': ' + (err.message || 'DOC parse failed.'), true);
+                }
+                updateUI();
+            }
         });
     }
+
 
     function parseCSV(text) {
         const firstLine = text.split(/\r?\n/)[0] || '';

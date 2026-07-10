@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CSV to JSON Studio</title>
+    <title>Universal File Converter</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/turndown/7.1.2/turndown.min.js"></script>
 </head>
 <body>
     <div class="glow-bg"></div>
@@ -17,8 +19,8 @@
             <div class="logo-area">
                 <span class="logo-icon">⚡</span>
                 <div>
-                    <h1>CSV to <span class="accent-text">JSON</span> Studio</h1>
-                    <span class="subtitle">Hızlı, güvenli ve yerel dönüştürücü</span>
+                    <h1>Universal <span class="accent-text">File Converter</span></h1>
+                    <span class="subtitle">CSV → JSON &amp; Word → Markdown — Fast, private, local</span>
                 </div>
             </div>
             <div class="header-badge">
@@ -33,7 +35,7 @@
                 <h2 class="section-title">1. Dosyaları Yükle ve Ayarla</h2>
 
                 <div class="dropzone" id="dropzone">
-                    <input type="file" id="file-input" multiple accept=".csv,text/csv" class="hidden-input">
+                    <input type="file" id="file-input" multiple accept=".csv,.doc,.docx,text/csv" class="hidden-input">
                     <div class="dropzone-content">
                         <div class="upload-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -42,9 +44,9 @@
                                 <line x1="12" y1="3" x2="12" y2="15"/>
                             </svg>
                         </div>
-                        <h3>CSV Dosyalarını Buraya Sürükleyin</h3>
-                        <p>veya <span>tıklayın</span></p>
-                        <span class="file-limits">Birden fazla CSV yükleyebilirsiniz</span>
+                        <h3>Drag &amp; Drop Files Here</h3>
+                        <p>or <span>click to browse</span></p>
+                        <span class="file-limits">CSV, DOC, DOCX files supported</span>
                     </div>
                 </div>
 
