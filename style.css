@@ -71,6 +71,20 @@ body {
 }
 
 .logo-area { display: flex; align-items: center; gap: 1rem; }
+
+.back-btn {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    transition: var(--transition-smooth);
+    white-space: nowrap;
+}
+.back-btn:hover { color: var(--text-main); border-color: var(--border-hover); background: rgba(99,102,241,0.08); }
+
 .logo-icon { font-size: 2.5rem; filter: drop-shadow(0 2px 8px rgba(99,102,241,0.3)); }
 .logo-area h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.025em; }
 .accent-text { background: linear-gradient(135deg, #a5b4fc, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV to JSON — Universal File Converter</title>
+    <meta name="description" content="Convert CSV files to JSON with advanced filters, multi-file support and live preview.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo-area">
+                <a href="index.html" class="back-btn" title="Back to Home">←</a>
+                <span class="logo-icon">📊</span>
+                <div>
+                    <h1>CSV to <span class="accent-text">JSON</span></h1>
+                    <span class="subtitle">Fast, secure &amp; client-side converter</span>
+                </div>
+            </div>
+            <div class="header-badge">
+                <span class="badge-dot"></span>
+                <span>100% Local — Your files never leave this browser</span>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <!-- Left Panel -->
+            <section class="control-panel card">
+                <h2 class="section-title">1. Upload &amp; Configure</h2>
+
+                <div class="dropzone" id="dropzone">
+                    <input type="file" id="file-input" multiple accept=".csv,text/csv" class="hidden-input">
+                    <div class="dropzone-content">
+                        <div class="upload-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <h3>Drag &amp; Drop CSV Files</h3>
+                        <p>or <span>click to browse</span></p>
+                        <span class="file-limits">Multiple CSV files supported</span>
+                    </div>
+                </div>
+
+                <div class="options-container" id="options-container">
+                    <h3>Options</h3>
+                    <div class="option-row">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="headers-only-checkbox">
+                            <span class="checkbox-checkmark"></span>
+                            <span class="checkbox-text">
+                                <strong>Headers Only</strong>
+                                <span class="checkbox-desc">Output column names as a JSON array.</span>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="option-row select-row">
+                        <label for="indent-select" class="select-label">Indentation:</label>
+                        <div class="custom-select-wrapper">
+                            <select id="indent-select">
+                                <option value="2">2 Spaces</option>
+                                <option value="4">4 Spaces</option>
+                                <option value="0">Minified</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="files-container" id="files-container">
+                    <div class="container-header">
+                        <h3>Files (<span id="file-count">0</span>)</h3>
+                        <button id="clear-all-btn" class="text-btn danger-text hidden">Clear All</button>
+                    </div>
+                    <div class="empty-files-placeholder" id="empty-placeholder">
+                        <p>No files added yet.</p>
+                    </div>
+                    <ul class="file-list" id="file-list"></ul>
+                </div>
+            </section>
+
+            <!-- Right Panel -->
+            <section class="preview-panel card">
+                <div class="preview-header">
+                    <h2 class="section-title">2. JSON Preview</h2>
+                    <div class="tabs-list" id="tabs-list"></div>
+                </div>
+
+                <div class="workspace-container">
+                    <div class="active-file-meta hidden" id="active-file-meta">
+                        <span id="meta-rows-count">-</span>
+                    </div>
+
+                    <div class="filter-section hidden" id="filter-section">
+                        <div class="filter-section-header">
+                            <div class="filter-header-left">
+                                <span class="filter-icon">🔍</span>
+                                <strong>Advanced Filters</strong>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" id="add-filter-btn">+ Add Filter</button>
+                        </div>
+                        <div class="filter-rules-list" id="filter-rules-list"></div>
+                    </div>
+
+                    <div class="code-viewer-wrapper">
+                        <div class="viewer-actions">
+                            <button class="btn btn-secondary" id="copy-btn" disabled>📋 Copy</button>
+                            <button class="btn btn-primary" id="download-btn" disabled>📥 Download</button>
+                            <button class="btn btn-gradient hidden" id="download-all-btn">📦 Download All (ZIP)</button>
+                        </div>
+                        <div class="code-pre-scroll-container">
+                            <div class="code-lines-sidebar" id="code-lines"></div>
+                            <pre class="code-display" id="code-display"><code><div class="code-placeholder-text">Upload a CSV file to get started.</div></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>&copy; 2026 Universal File Converter</p>
+        </footer>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script src="csv-to-json.js"></script>
+</body>
+</html>
